@@ -1,0 +1,112 @@
+@startuml
+
+' =========================================================================
+' TOUTE LES CLASSES
+' =========================================================================
+
+abstract class Exception {}
+
+abstract class Flip7Exception extends Exception {}
+class PiocheVideException extends Flip7Exception {}
+class ActionInvalideException extends Flip7Exception {}
+class JoueurInexistantException extends Flip7Exception {}
+class NbJoueursInsuffisantException extends Flip7Exception {}
+
+abstract class Carte {
+    - id : Int
+}
+
+class Numero extends Carte {
+    - chiffre : Int
+}
+
+abstract class Bonus extends Carte {}
+class Addition extends Bonus {
+    - valeur : Int
+}
+class Multiplication extends Bonus {
+    - valeur : Int
+}
+
+abstract class Special extends Carte {}
+class Stop extends Special {}
+class SecondeChance extends Special {}
+class TroisALaSuite extends Special {}
+
+class Pile {
+    - cartes : List<Carte>
+    + piocher() : Carte <<throws PiocheVideException>>
+    + vider()
+    + remplir(liste : List<Carte>)
+    + estVide() : Boolean
+}
+
+class Joueur {
+    - id : Int
+    - nom : String
+    - score : Int
+    - mort : Boolean
+    - carteJoueur : List<Carte>
+
+    + choisirActionTirerCarte() : Boolean
+    + choisirActionDonnerCarte() : Int
+    + verifierDoublon(nouvelleCarte : Carte) : Boolean
+    + calculerScore() : Int
+    + updateScore()
+    + updateMort(b : Boolean)
+    + scoreJoueurs() : Int
+    + viderListeCarte()
+    + idJoueurs() : Int
+}
+
+class Partie {
+    - objectifScore : Int = 200
+    - indexJoueurCourant : Int
+    - listeJoueurs : List<Joueur>
+    - pioche : Pile
+
+    + initialiserPartie() <<throws NbJoueursInsuffisantException>>
+    + preremplirePioche()
+    + ajouterJoueur(j : Joueur)
+    + supprimerJoueur(j : Joueur) <<throws JoueurInexistantException>>
+    + tourJoueurActuel()
+    + joueurSuivant()
+    + piocher(j : Joueur)
+    + stop(j : Joueur) <<throws ActionInvalideException>>
+    + verifierFinPartie() : Boolean
+    + updatePioche()
+    - melangerPiocheInit()
+    - nouveauTour()
+}
+
+' =========================================================================
+' ASSOCIATIONS
+' =========================================================================
+
+Partie "0..1" o-- "2..*" Joueur : - listeJoueurs
+Partie "0..1" --> "1" Pile : - pioche
+Pile "0..1" --> "*" Carte : - cartes
+Joueur "0..1" --> "*" Carte : - carteJoueur
+
+' =========================================================================
+' NOTES DES EXCEPTION
+' =========================================================================
+
+note bottom of PiocheVideException
+    Déclenchée si un joueur essaie de piocher
+    alors que la pioche est vide (et nécessite
+    de reformuler la défausse).
+end note
+
+note bottom of ActionInvalideException
+    Déclenchée si un joueur essaie de faire "Stop"
+    alors qu'il est déjà éliminé (mort) ou
+    s'il n'a pas encore pioché ce tour-ci.
+end note
+
+note bottom of NbJoueursInsuffisantException
+    Déclenchée si on lance la partie
+    avec moins de 2 joueurs.
+end note
+
+@enduml

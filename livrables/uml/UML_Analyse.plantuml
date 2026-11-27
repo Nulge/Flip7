@@ -1,0 +1,83 @@
+@startuml
+' =========================================================================
+' TOUTE LES CLASSES
+' =========================================================================
+
+
+abstract class Carte {
+    id
+}
+
+class Numero extends Carte {
+    chiffre
+}
+
+abstract class Bonus extends Carte {}
+class Addition extends Bonus {
+    valeur
+}
+class Multiplication extends Bonus {
+    valeur
+}
+
+abstract class Special extends Carte {}
+class Stop extends Special {}
+class SecondeChance extends Special {}
+class TroisALaSuite extends Special {}
+
+class Pile {
+    cartes
+    piocher()
+    vider()
+    remplir()
+    estVide()
+
+}
+
+class Joueur {
+    id
+    nom
+    score
+    mort
+    carteJoueur
+
+     choisirActionTirerCarte()
+     choisirActionDonnerCarte()
+     verifierDoublon()
+     calculerScore()
+     updateScore()
+     updateMort()
+     scoreJoueurs()
+     viderListeCarte()
+     idJoueurs()
+}
+
+class Partie {
+     objectifScore
+     indexJoueurCourant
+     listeJoueurs
+     pioche
+
+     initialiserPartie()
+     preremplirePioche()
+     ajouterJoueur()
+     supprimerJoueur()
+     tourJoueurActuel()
+     joueurSuivant()
+     piocher()
+     stop()
+     verifierFinPartie()
+     updatePioche()
+     melangerPiocheInit()
+     nouveauTour()
+}
+
+' =========================================================================
+' ASSOCIATIONS
+' =========================================================================
+
+Partie "0..1" o-- "2..*" Joueur :  listeJoueurs
+Partie "0..1" --> "1" Pile :  pioche
+Pile "0..1" --> "*" Carte :  cartes
+Joueur "0..1" --> "*" Carte : carteJoueur
+@enduml
